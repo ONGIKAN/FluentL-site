@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FluentL · 本地运行的 CFD 流体仿真</title>
-  <meta name="description" content="FluentL 是一套用 Rust 实现的 LBM（格子玻尔兹曼）流体仿真软件，支持 Windows 桌面与 Android 移动端。" />
+  <meta name="description" content="FluentL 是一套用 Rust 实现的 LBM（格子玻尔兹曼）流体仿真软件，支持 Windows、Linux 桌面与 Android 移动端。" />
   <style>
     :root {
       --bg: #0b0d13;
@@ -203,6 +203,9 @@
         <a class="btn btn-primary" href="https://github.com/ONGIKAN/FluentL-releases/releases/download/V0.1.43/FluentL-V0.1.43-windows-x64.msi">
           下载 Windows 版 <small>x64 · MSI</small>
         </a>
+        <a class="btn btn-ghost" href="https://github.com/ONGIKAN/FluentL-releases/releases/download/V0.1.43/FluentL-V0.1.43-linux-x86_64.AppImage">
+          下载 Linux 版 <small>x86_64 · AppImage</small>
+        </a>
         <a class="btn btn-ghost" href="https://github.com/ONGIKAN/FluentL-releases/releases/download/V0.1.43/FluentL-V0.1.43-android-test.apk">
           下载 Android 版 <small>APK · 双 ABI</small>
         </a>
@@ -363,6 +366,12 @@
             <td><a class="dl-link" href="https://github.com/ONGIKAN/FluentL-releases/releases/download/V0.1.43/FluentL-V0.1.43-windows-x64.msi">下载 MSI</a></td>
           </tr>
           <tr>
+            <td>Linux x86_64</td>
+            <td><code>FluentL-V0.1.43-linux-x86_64.AppImage</code></td>
+            <td>桌面端 AppImage，Ubuntu 22.04+，赋予可执行权限后直接运行。</td>
+            <td><a class="dl-link" href="https://github.com/ONGIKAN/FluentL-releases/releases/download/V0.1.43/FluentL-V0.1.43-linux-x86_64.AppImage">下载 AppImage</a></td>
+          </tr>
+          <tr>
             <td>Android</td>
             <td><code>FluentL-V0.1.43-android-test.apk</code></td>
             <td>arm64-v8a + x86_64，Debug 签名，仅用于测试。</td>
@@ -397,7 +406,7 @@
       <div class="faq">
         <div class="faq-item">
           <button class="faq-q" type="button">支持哪些操作系统？<span class="chev">▾</span></button>
-          <div class="faq-a"><p>桌面端提供 Windows 10 / 11 x64 的 MSI 安装包；移动端提供 Android 安装包（arm64-v8a + x86_64）。macOS 与 iOS 暂未提供安装包。</p></div>
+          <div class="faq-a"><p>桌面端提供 Windows 10 / 11 x64 的 MSI 安装包与 Linux x86_64 的 AppImage（Ubuntu 22.04+）；移动端提供 Android 安装包（arm64-v8a + x86_64）。macOS 与 iOS 暂未提供安装包。</p></div>
         </div>
         <div class="faq-item">
           <button class="faq-q" type="button">网格是如何划分的？<span class="chev">▾</span></button>
