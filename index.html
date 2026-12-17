@@ -193,23 +193,30 @@
   <!-- ===== Hero ===== -->
   <section class="hero">
     <div class="wrap hero-inner">
-      <div class="badge"><span class="dot"></span>当前版本 V0.1.43 · 测试构建</div>
+      <div class="badge"><span class="dot"></span>当前版本 V0.1.45 · 测试构建</div>
       <h1>在本地跑起来的 CFD 流体仿真</h1>
       <p class="sub">
         FluentL 用 Rust 实现格子玻尔兹曼（LBM）求解：把 STEP / STL 几何转成均匀笛卡尔格点网格，
         在 CPU 或 GPU 上求解，在同一个工作台里查看切片云图、半透明体云图、壁面云图、点云、流线与迹线。
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="https://github.com/ONGIKAN/FluentL-releases/releases/download/V0.1.43/FluentL-V0.1.43-windows-x64.msi">
+        <a class="btn btn-primary" href="https://github.com/ONGIKAN/FluentL-releases/releases/download/V0.1.45/FluentL-V0.1.45-windows-x64.msi">
           下载 Windows 版 <small>x64 · MSI</small>
         </a>
-        <a class="btn btn-ghost" href="https://github.com/ONGIKAN/FluentL-releases/releases/download/V0.1.43/FluentL-V0.1.43-linux-x86_64.AppImage">
+        <a class="btn btn-ghost" href="https://github.com/ONGIKAN/FluentL-releases/releases/download/V0.1.45/FluentL-V0.1.45-linux-x86_64.AppImage">
           下载 Linux 版 <small>x86_64 · AppImage</small>
         </a>
-        <a class="btn btn-ghost" href="https://github.com/ONGIKAN/FluentL-releases/releases/download/V0.1.43/FluentL-V0.1.43-android-test.apk">
+        <a class="btn btn-ghost" href="https://github.com/ONGIKAN/FluentL-releases/releases/download/V0.1.45/FluentL-V0.1.45-android-test.apk">
           下载 Android 版 <small>APK · 双 ABI</small>
         </a>
       </div>
+      <!-- ===== 演示入口预留位（#106，禁用态）=====
+        分块可用版本落地前，官网不挂实际演示 APP 入口。本块仅为预留位：
+        - 当前不放任何活的演示链接（无 href、未启用 <a>）。
+        - 待轨道 A/B 交付可演示版本后，在此处启用演示按钮（沿用 .btn .btn-ghost 样式，禁用态可加 .is-disabled）。
+        - 对应路线图：docs/roadmap-0.2.md §6「官网演示（#106）」：版本号/下载/演示入口随发版同步。
+      -->
+      <!-- 预留：<a class="btn btn-ghost" href="#demo">在线演示 <small>待可用版本开放</small></a> -->
     </div>
   </section>
 
@@ -352,7 +359,7 @@
   <section id="download" class="alt">
     <div class="wrap">
       <div class="kicker">下载安装包</div>
-      <h2 class="section-title">获取 FluentL V0.1.43</h2>
+      <h2 class="section-title">获取 FluentL V0.1.45</h2>
       <p class="section-desc">安装包统一托管在 GitHub Release；本仓库不包含源码。历史版本可在 Releases 中获取。</p>
       <table class="dl-table">
         <thead>
@@ -361,33 +368,33 @@
         <tbody>
           <tr>
             <td>Windows x64</td>
-            <td><code>FluentL-V0.1.43-windows-x64.msi</code></td>
+            <td><code>FluentL-V0.1.45-windows-x64.msi</code></td>
             <td>桌面端安装包，Windows 10 / 11 x64，无需额外运行库。</td>
-            <td><a class="dl-link" href="https://github.com/ONGIKAN/FluentL-releases/releases/download/V0.1.43/FluentL-V0.1.43-windows-x64.msi">下载 MSI</a></td>
+            <td><a class="dl-link" href="https://github.com/ONGIKAN/FluentL-releases/releases/download/V0.1.45/FluentL-V0.1.45-windows-x64.msi">下载 MSI</a></td>
           </tr>
           <tr>
             <td>Linux x86_64</td>
-            <td><code>FluentL-V0.1.43-linux-x86_64.AppImage</code></td>
+            <td><code>FluentL-V0.1.45-linux-x86_64.AppImage</code></td>
             <td>桌面端 AppImage，Ubuntu 22.04+，赋予可执行权限后直接运行。</td>
-            <td><a class="dl-link" href="https://github.com/ONGIKAN/FluentL-releases/releases/download/V0.1.43/FluentL-V0.1.43-linux-x86_64.AppImage">下载 AppImage</a></td>
+            <td><a class="dl-link" href="https://github.com/ONGIKAN/FluentL-releases/releases/download/V0.1.45/FluentL-V0.1.45-linux-x86_64.AppImage">下载 AppImage</a></td>
           </tr>
           <tr>
             <td>Android</td>
-            <td><code>FluentL-V0.1.43-android-test.apk</code></td>
+            <td><code>FluentL-V0.1.45-android-test.apk</code></td>
             <td>arm64-v8a + x86_64，Debug 签名，仅用于测试。</td>
-            <td><a class="dl-link" href="https://github.com/ONGIKAN/FluentL-releases/releases/download/V0.1.43/FluentL-V0.1.43-android-test.apk">下载 APK</a></td>
+            <td><a class="dl-link" href="https://github.com/ONGIKAN/FluentL-releases/releases/download/V0.1.45/FluentL-V0.1.45-android-test.apk">下载 APK</a></td>
           </tr>
           <tr>
             <td>Android</td>
-            <td><code>FluentL-V0.1.43-android-test.apk.idsig</code></td>
+            <td><code>FluentL-V0.1.45-android-test.apk.idsig</code></td>
             <td>APK 签名校验文件，配合 APK 使用。</td>
-            <td><a class="dl-link" href="https://github.com/ONGIKAN/FluentL-releases/releases/download/V0.1.43/FluentL-V0.1.43-android-test.apk.idsig">下载 idsig</a></td>
+            <td><a class="dl-link" href="https://github.com/ONGIKAN/FluentL-releases/releases/download/V0.1.45/FluentL-V0.1.45-android-test.apk.idsig">下载 idsig</a></td>
           </tr>
           <tr>
             <td>校验清单</td>
             <td><code>SHASUMS256.txt</code></td>
             <td>上述文件的 SHA-256 校验值，安装前建议核对完整性。</td>
-            <td><a class="dl-link" href="https://github.com/ONGIKAN/FluentL-releases/releases/download/V0.1.43/SHASUMS256.txt">查看清单</a></td>
+            <td><a class="dl-link" href="https://github.com/ONGIKAN/FluentL-releases/releases/download/V0.1.45/SHASUMS256.txt">查看清单</a></td>
           </tr>
         </tbody>
       </table>
