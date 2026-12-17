@@ -3,20 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FluentL · 本地运行的 LBM 流体仿真</title>
+  <title>FluentL · 本地运行的 CFD 流体仿真</title>
   <meta name="description" content="FluentL 是一套用 Rust 实现的 LBM（格子玻尔兹曼）流体仿真软件，支持 Windows 桌面与 Android 移动端。" />
   <style>
     :root {
-      --bg: #0d1017;
-      --bg-soft: #151a24;
-      --panel: #1b2130;
-      --line: #2a3143;
-      --text: #e8ecf3;
-      --muted: #9aa4b8;
+      --bg: #0b0d13;
+      --bg-soft: #11151f;
+      --panel: #151a27;
+      --panel-2: #1b2130;
+      --line: #262d3d;
+      --text: #eceff5;
+      --muted: #98a2b8;
       --accent: #7c5cff;
       --accent-2: #38bdf8;
       --warn: #f5b453;
       --radius: 16px;
+      --wrap: 1120px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
@@ -28,49 +30,64 @@
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; text-decoration: none; }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
+    .muted { color: var(--muted); }
 
-    /* 导航 */
+    /* ===== 导航 ===== */
     header.nav {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(13, 16, 23, 0.85);
-      backdrop-filter: blur(10px);
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(11, 13, 19, 0.86);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--line);
     }
-    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: 0.5px; }
     .brand .mark {
       width: 26px; height: 26px; border-radius: 8px;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       box-shadow: 0 0 18px rgba(124, 92, 255, 0.45);
     }
+    .crumbs { font-size: 13px; color: var(--muted); }
+    .crumbs b { color: var(--text); font-weight: 600; }
     .nav-cta {
       padding: 9px 18px; border-radius: 10px; font-size: 14px; font-weight: 600;
       background: linear-gradient(135deg, var(--accent), #5a3fd6);
-      color: #fff; transition: filter 0.15s ease;
+      color: #fff; white-space: nowrap; transition: filter 0.15s ease;
     }
     .nav-cta:hover { filter: brightness(1.12); }
+    @media (max-width: 720px) { .crumbs { display: none; } }
 
-    /* Hero */
-    .hero { padding: 84px 0 56px; text-align: center; position: relative; overflow: hidden; }
-    .hero::before {
-      content: ""; position: absolute; inset: -40% -20% auto; height: 70%;
-      background: radial-gradient(60% 50% at 50% 30%, rgba(124, 92, 255, 0.22), transparent 70%);
-      pointer-events: none;
+    /* ===== Hero ===== */
+    .hero {
+      position: relative; overflow: hidden;
+      padding: 96px 0 72px;
+      background:
+        radial-gradient(60% 55% at 50% 20%, rgba(124, 92, 255, 0.22), transparent 70%),
+        radial-gradient(40% 40% at 85% 80%, rgba(56, 189, 248, 0.12), transparent 70%),
+        var(--bg);
     }
+    .hero::before {
+      content: ""; position: absolute; inset: 0; opacity: 0.5; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(124, 92, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124, 92, 255, 0.08) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(70% 60% at 50% 30%, #000 30%, transparent 100%);
+    }
+    .hero-inner { position: relative; max-width: 760px; }
     .badge {
       display: inline-flex; align-items: center; gap: 8px;
       padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px;
-      color: var(--muted); font-size: 13px; margin-bottom: 22px; background: var(--bg-soft);
+      color: var(--muted); font-size: 13px; margin-bottom: 24px; background: var(--bg-soft);
     }
     .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-2); }
-    h1 {
-      font-size: clamp(30px, 5vw, 46px); line-height: 1.18; font-weight: 800; letter-spacing: -0.5px;
-      background: linear-gradient(120deg, #fff 30%, #c9bdff 70%, #9fd8f8);
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 50px); line-height: 1.16; font-weight: 800; letter-spacing: -0.5px;
+      background: linear-gradient(120deg, #fff 28%, #c9bdff 68%, #9fd8f8);
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    .hero p.sub { max-width: 620px; margin: 20px auto 0; color: var(--muted); font-size: 17px; }
-    .hero-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 34px; }
+    .hero p.sub { margin-top: 22px; color: var(--muted); font-size: 17px; max-width: 640px; }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 34px; }
     .btn {
       display: inline-flex; align-items: center; gap: 9px;
       padding: 13px 22px; border-radius: 12px; font-weight: 600; font-size: 15px;
@@ -81,27 +98,53 @@
     .btn-ghost { border: 1px solid var(--line); background: var(--panel); color: var(--text); }
     .btn small { font-weight: 400; opacity: 0.75; }
 
-    /* 区块 */
-    section { padding: 56px 0; }
-    .section-title { font-size: 26px; font-weight: 700; margin-bottom: 8px; }
-    .section-desc { color: var(--muted); max-width: 640px; margin-bottom: 30px; }
+    /* ===== 通用分段 ===== */
+    section { padding: 64px 0; }
+    .kicker { color: var(--accent-2); font-size: 13px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+    .section-title { font-size: clamp(24px, 3vw, 30px); font-weight: 700; margin: 10px 0 12px; }
+    .section-desc { color: var(--muted); max-width: 680px; }
+    .alt { background: var(--bg-soft); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    /* ===== 三栏 Why ===== */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 32px; }
     .card {
       background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
-      padding: 22px; transition: border-color 0.15s ease, transform 0.15s ease;
+      padding: 24px; transition: border-color 0.15s ease, transform 0.15s ease;
     }
     .card:hover { border-color: rgba(124, 92, 255, 0.5); transform: translateY(-3px); }
     .card .icon {
-      width: 38px; height: 38px; border-radius: 10px; margin-bottom: 14px;
+      width: 40px; height: 40px; border-radius: 11px; margin-bottom: 16px;
       background: linear-gradient(135deg, rgba(124, 92, 255, 0.25), rgba(56, 189, 248, 0.2));
-      display: flex; align-items: center; justify-content: center; font-size: 19px;
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
     }
-    .card h3 { font-size: 16px; margin-bottom: 7px; }
+    .card h3 { font-size: 16px; margin-bottom: 8px; }
     .card p { color: var(--muted); font-size: 14px; }
+    .card ul { margin-top: 10px; padding-left: 18px; color: var(--muted); font-size: 13.5px; }
+    .card ul li { margin: 5px 0; }
 
-    /* 下载表 */
-    .dl-table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+    /* ===== 场景卡片 ===== */
+    .grid-6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 32px; }
+    .scene {
+      background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 22px; display: flex; flex-direction: column; gap: 10px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .scene:hover { border-color: rgba(56, 189, 248, 0.5); transform: translateY(-3px); }
+    .scene .tag { font-size: 12px; font-weight: 700; letter-spacing: 1px; color: var(--accent-2); text-transform: uppercase; }
+    .scene h3 { font-size: 16px; }
+    .scene p { color: var(--muted); font-size: 14px; }
+
+    /* ===== 功能分段 ===== */
+    .features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 32px; }
+    .feat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+    .feat h3 { font-size: 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+    .feat h3 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .feat p { color: var(--muted); font-size: 14px; }
+    .feat .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .chip { font-size: 12.5px; color: var(--text); border: 1px solid var(--line); background: var(--panel-2); border-radius: 999px; padding: 5px 12px; }
+
+    /* ===== 下载表 ===== */
+    .dl-table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-top: 28px; }
     .dl-table th, .dl-table td { padding: 14px 18px; text-align: left; font-size: 14px; border-bottom: 1px solid var(--line); }
     .dl-table th { color: var(--muted); font-weight: 600; font-size: 13px; }
     .dl-table tr:last-child td { border-bottom: none; }
@@ -110,33 +153,51 @@
     .dl-link:hover { text-decoration: underline; }
     .note { margin-top: 18px; padding: 14px 18px; border-left: 3px solid var(--warn); background: rgba(245, 180, 83, 0.08); border-radius: 10px; color: var(--muted); font-size: 14px; }
 
+    /* ===== FAQ ===== */
+    .faq { margin-top: 32px; display: flex; flex-direction: column; gap: 12px; }
+    .faq-item { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+    .faq-q {
+      width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 18px 20px; background: none; border: none; color: var(--text);
+      font-size: 15px; font-weight: 600; cursor: pointer; text-align: left;
+    }
+    .faq-q .chev { transition: transform 0.2s ease; color: var(--muted); }
+    .faq-item.open .faq-q .chev { transform: rotate(180deg); }
+    .faq-a { max-height: 0; overflow: hidden; transition: max-height 0.25s ease; }
+    .faq-a p { padding: 0 20px 18px; color: var(--muted); font-size: 14px; }
+
+    /* ===== 底部 CTA ===== */
+    .cta { text-align: center; padding: 72px 0; }
+    .cta h2 { font-size: clamp(26px, 3.5vw, 34px); font-weight: 800; }
+    .cta p { color: var(--muted); margin: 14px auto 0; max-width: 560px; }
+
     footer { border-top: 1px solid var(--line); padding: 30px 0; color: var(--muted); font-size: 13px; }
     .foot-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
     footer a { color: var(--accent-2); }
 
-    @media (max-width: 820px) {
-      .grid { grid-template-columns: 1fr; }
-      .hero { padding: 56px 0 36px; }
-      .dl-table { font-size: 12.5px; }
-      .dl-table th, .dl-table td { padding: 10px 12px; }
+    @media (max-width: 900px) {
+      .grid-3, .grid-6, .features { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
+  <!-- ===== 导航 ===== -->
   <header class="nav">
     <div class="wrap nav-inner">
       <div class="brand"><span class="mark"></span>FluentL</div>
+      <div class="crumbs">产品 / 流体仿真 / <b>FluentL</b></div>
       <a class="nav-cta" href="#download">下载安装包</a>
     </div>
   </header>
 
+  <!-- ===== Hero ===== -->
   <section class="hero">
-    <div class="wrap">
+    <div class="wrap hero-inner">
       <div class="badge"><span class="dot"></span>当前版本 V0.1.43 · 测试构建</div>
-      <h1>在本地跑起来的<br />格子玻尔兹曼流体仿真</h1>
+      <h1>在本地跑起来的 CFD 流体仿真</h1>
       <p class="sub">
-        FluentL 用 Rust 实现，把 STEP / STL 几何转成笛卡尔格点网格，在 CPU 或 GPU 上求解，
-        并在同一工作台里查看云图、点云、流线与迹线。支持 Windows 桌面与 Android 移动端。
+        FluentL 用 Rust 实现格子玻尔兹曼（LBM）求解：把 STEP / STL 几何转成均匀笛卡尔格点网格，
+        在 CPU 或 GPU 上求解，在同一个工作台里查看切片云图、半透明体云图、壁面云图、点云、流线与迹线。
       </p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="https://github.com/ONGIKAN/FluentL-releases/releases/download/V0.1.43/FluentL-V0.1.43-windows-x64.msi">
@@ -149,48 +210,146 @@
     </div>
   </section>
 
+  <!-- ===== 是什么 ===== -->
+  <section class="alt">
+    <div class="wrap">
+      <div class="kicker">FluentL 是什么</div>
+      <h2 class="section-title">面向流体流动现象的本地求解器</h2>
+      <p class="section-desc">
+        FluentL 是一套运行在本机的计算流体力学（CFD）工具，基于 LBM 方法对外部绕流与内部流动做仿真。
+        几何导入、网格划分、求解控制、结果可视化与数据导出都在同一工作台内完成，桌面与移动端共用同一套求解内核。
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== 为什么选择 ===== -->
   <section>
     <div class="wrap">
-      <h2 class="section-title">能力概览</h2>
-      <p class="section-desc">从几何导入、网格划分、求解到结果可视化，在一个本地工作台内完成。</p>
-      <div class="grid">
-        <div class="card">
-          <div class="icon">🧩</div>
-          <h3>几何与网格导入</h3>
-          <p>自研 STL 解析（ASCII / 二进制），支持真实 STEP 导入；均匀笛卡尔格点网格、外部绕流 / 内部流动角色与材料标签。</p>
-        </div>
+      <div class="kicker">为什么选择 FluentL</div>
+      <h2 class="section-title">多后端、可验证、可扩展</h2>
+      <p class="section-desc">从物理模型到工作流自动化，围绕 CFD 流程的各个阶段提供支持。</p>
+      <div class="grid-3">
         <div class="card">
           <div class="icon">⚙️</div>
           <h3>多晶格 · 多后端</h3>
-          <p>D3Q15 / D3Q19 / D3Q27，TRT / BGK 碰撞；Rayon CPU 多线程，兼容显卡可切 wgpu 计算后端。</p>
+          <p>覆盖常用三维晶格，CPU 多线程与兼容显卡 GPU 计算后端可切换。</p>
+          <ul>
+            <li>D3Q7 / D3Q15 / D3Q19 / D3Q27</li>
+            <li>TRT / BGK 碰撞模型</li>
+            <li>Rayon CPU 并行 · wgpu 计算后端</li>
+          </ul>
         </div>
         <div class="card">
           <div class="icon">🌊</div>
-          <h3>开放边界条件</h3>
-          <p>六个外侧面可独立设为速度入口或固定压力出口，CPU / GPU 共用一阶平衡态开放边界；周期、静止壁面、运动顶盖齐备。</p>
+          <h3>物理与边界</h3>
+          <p>常用开放边界与体力模型，CPU / GPU 共用同一套一阶平衡态开放边界。</p>
+          <ul>
+            <li>Guo 体力 · 周期 / 静止壁面 / 运动顶盖</li>
+            <li>速度入口 · 固定压力出口</li>
+            <li>六侧边界可独立设置</li>
+          </ul>
         </div>
         <div class="card">
-          <div class="icon">🖼️</div>
-          <h3>结果可视化叠加</h3>
-          <p>切片 / 体云图、壁面云图、点云、流线、迹线可多选叠加；8 种渐变色图，色条支持双滑杆裁剪显示区间。</p>
-        </div>
-        <div class="card">
-          <div class="icon">💾</div>
-          <h3>检查点与工程文件</h3>
-          <p>运行中可保存完整分布函数检查点并在步骤边界恢复；工程文件保存几何、角色、边界与结果摘要，CPU / GPU 检查点可互续。</p>
-        </div>
-        <div class="card">
-          <div class="icon">📐</div>
-          <h3>大网格预算预检</h3>
-          <p>规划期 dry-run 估算格点数、整域缓冲、分块 tile 数与最忙层工作集；不分配求解缓冲、不降格距、不降精度。</p>
+          <div class="icon">🧩</div>
+          <h3>可扩展工作流</h3>
+          <p>断点续算、工程文件、脚本插件与命令行批处理，衔接前后处理流程。</p>
+          <ul>
+            <li>检查点保存 / 恢复 · CPU/GPU 互续</li>
+            <li>沙箱 Lua 插件读取快照、上报指标</li>
+            <li>CLI 批量跑算例 · CSV / PNG 导出</li>
+          </ul>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="download">
+  <!-- ===== 内置示例场景 ===== -->
+  <section class="alt">
     <div class="wrap">
-      <h2 class="section-title">下载安装包</h2>
+      <div class="kicker">内置示例</div>
+      <h2 class="section-title">从绕流到内流，开箱即可体验</h2>
+      <p class="section-desc">软件内置若干算例与标准基准，用于快速上手与核对求解行为。</p>
+      <div class="grid-6">
+        <div class="scene">
+          <span class="tag">外部绕流</span>
+          <h3>跑车气动外形</h3>
+          <p>内置跑车示例，外部绕流叠加侧 / 地壁面与周期边界，观察外形周围流场与迹线。</p>
+        </div>
+        <div class="scene">
+          <span class="tag">内部流动</span>
+          <h3>三通管内流</h3>
+          <p>圆形三通 demo，入口速度、主干与支管压力出口，求解管内分流流动。</p>
+        </div>
+        <div class="scene">
+          <span class="tag">标准基准</span>
+          <h3>顶盖驱动方腔</h3>
+          <p>准二维方腔基准算例，用于核对求解器在驱动壁面下的流场与能量衰减。</p>
+        </div>
+        <div class="scene">
+          <span class="tag">通道流</span>
+          <h3>泊肃叶 / 库埃特流</h3>
+          <p>平行通道与移动壁面算例，对照抛物线速度剖面与线性 Couette 剖面。</p>
+        </div>
+        <div class="scene">
+          <span class="tag">结果可视化</span>
+          <h3>多视图叠加</h3>
+          <p>云图、点云、流线、迹线勾选同时显示；8 种渐变色图，色条双滑杆裁剪区间。</p>
+        </div>
+        <div class="scene">
+          <span class="tag">脚本扩展</span>
+          <h3>插件与命令行</h3>
+          <p>插件页提供可一键复制的开发提示词；CLI 支持预算估算、批处理运行与检查点续算。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 功能详情 ===== -->
+  <section>
+    <div class="wrap">
+      <div class="kicker">功能概览</div>
+      <h2 class="section-title">为速度和精度而设计</h2>
+      <p class="section-desc">从物理模型到结果输出，覆盖 CFD 流程的主要环节。</p>
+      <div class="features">
+        <div class="feat">
+          <h3><span class="dot"></span>几何与网格</h3>
+          <p>自研 STL 解析（ASCII / 二进制），支持真实 STEP 导入；均匀笛卡尔格点网格、外部绕流 / 内部流动角色与材料标签，生成阶段预算与求解缓冲解耦。</p>
+          <div class="chips"><span class="chip">STL</span><span class="chip">STEP</span><span class="chip">笛卡尔网格</span><span class="chip">材料标签</span></div>
+        </div>
+        <div class="feat">
+          <h3><span class="dot"></span>物理模型</h3>
+          <p>多晶格与 TRT / BGK 碰撞，Guo 体力修正；周期、静止壁面、运动顶盖，以及六侧可独立设置的速度入口 / 压力出口开放边界。</p>
+          <div class="chips"><span class="chip">TRT</span><span class="chip">BGK</span><span class="chip">Guo 体力</span><span class="chip">开放边界</span></div>
+        </div>
+        <div class="feat">
+          <h3><span class="dot"></span>结果可视化</h3>
+          <p>切片 / 体云图、壁面云图、点云、流线、迹线支持切片与全域两种采样；按速度着色、点径密度可调，色条区间外不渲染。</p>
+          <div class="chips"><span class="chip">云图</span><span class="chip">点云</span><span class="chip">流线</span><span class="chip">迹线</span></div>
+        </div>
+        <div class="feat">
+          <h3><span class="dot"></span>求解控制与检查点</h3>
+          <p>开始 / 暂停 / 继续 / 单步 / 停止，Δu 经验性自动停止与监视曲线；检查点保存完整分布函数、配置、掩码与步数，可在步骤边界恢复。</p>
+          <div class="chips"><span class="chip">检查点 .flchk</span><span class="chip">工程 .flproj</span><span class="chip">监视曲线</span></div>
+        </div>
+        <div class="feat">
+          <h3><span class="dot"></span>数据导出</h3>
+          <p>切片场与全域流体采样可导出 CSV（坐标、密度、速度、压力、涡量）；当前 3D 视图可裁剪导出 PNG；Android 经系统分享交付。</p>
+          <div class="chips"><span class="chip">CSV</span><span class="chip">PNG</span><span class="chip">系统分享</span></div>
+        </div>
+        <div class="feat">
+          <h3><span class="dot"></span>扩展接口</h3>
+          <p>沙箱只读 Lua 5.4 脚本运行时，白名单标准库、超时与内存上限；插件可声明元信息、读取快照字段、上报结构化指标与文本报告段。</p>
+          <div class="chips"><span class="chip">Lua 5.4</span><span class="chip">插件开关</span><span class="chip">指标回流</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 下载 ===== -->
+  <section id="download" class="alt">
+    <div class="wrap">
+      <div class="kicker">下载安装包</div>
+      <h2 class="section-title">获取 FluentL V0.1.43</h2>
       <p class="section-desc">安装包统一托管在 GitHub Release；本仓库不包含源码。历史版本可在 Releases 中获取。</p>
       <table class="dl-table">
         <thead>
@@ -230,11 +389,68 @@
     </div>
   </section>
 
+  <!-- ===== FAQ ===== -->
+  <section>
+    <div class="wrap">
+      <div class="kicker">常见问题</div>
+      <h2 class="section-title">使用前可能想问的</h2>
+      <div class="faq">
+        <div class="faq-item">
+          <button class="faq-q" type="button">支持哪些操作系统？<span class="chev">▾</span></button>
+          <div class="faq-a"><p>桌面端提供 Windows 10 / 11 x64 的 MSI 安装包；移动端提供 Android 安装包（arm64-v8a + x86_64）。macOS 与 iOS 暂未提供安装包。</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button">网格是如何划分的？<span class="chev">▾</span></button>
+          <div class="faq-a"><p>导入 STEP / STL 几何后，体素化为均匀笛卡尔格点网格；格距与域维度可设置。分块大网格求解仍在推进，当前超预算的超大网格会被预检拦截，不会自动放大格距或降低精度。</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button">结果数据如何导出？<span class="chev">▾</span></button>
+          <div class="faq-a"><p>切片场与全域流体采样可导出 CSV（含坐标、密度、速度、压力、涡量）；当前 3D 视图可裁剪导出 PNG。Android 端导出默认调用系统分享。</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button">检查点和工程文件有什么区别？<span class="chev">▾</span></button>
+          <div class="faq-a"><p>检查点（.flchk）保存完整分布函数、冻结配置、固体掩码与绝对步数，用于断点续算；工程文件（.flproj）保存几何快照、角色、边界设置、线程 / 后端与结果摘要。CPU 与 GPU 检查点在配置 / 网格一致时可互续。</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button">这是正式商业版吗？<span class="chev">▾</span></button>
+          <div class="faq-a"><p>不是。当前为 0.1 测试版，定位是持续迭代的本地 CFD 工具；分块大网格求解、GPU 分块 dispatch、按 CAD 面边界 patch 等能力仍在后置开发中，使用前请参考各版本发布说明的已知限制。</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button">如何开发自己的插件？<span class="chev">▾</span></button>
+          <div class="faq-a"><p>软件「扩展 → 插件与扩展」页面提供可一键复制的 AI 开发提示词，覆盖按钮、菜单 / 下拉、勾选 / 多选、输入框 / 滑杆、弹窗、分组面板等基础 UI 改写；内置示例插件与启用开关，停用插件不参与运行。</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 底部 CTA ===== -->
+  <section class="cta alt">
+    <div class="wrap">
+      <h2>准备好跑你的第一个算例了吗？</h2>
+      <p>下载 FluentL 测试版，导入几何或直接载入内置示例，在本地开始流体仿真。</p>
+      <div class="hero-actions" style="justify-content:center;">
+        <a class="btn btn-primary" href="https://github.com/ONGIKAN/FluentL-releases/releases/latest">前往 Releases 下载</a>
+      </div>
+    </div>
+  </section>
+
   <footer>
     <div class="wrap foot-inner">
       <div>© 2026 FluentL · 本地 LBM 流体仿真项目</div>
       <div>下载仓库：<a href="https://github.com/ONGIKAN/FluentL-releases">ONGIKAN/FluentL-releases</a></div>
     </div>
   </footer>
+
+  <script>
+    // FAQ 手风琴：纯前端展开 / 收起，无外部依赖。
+    document.querySelectorAll('.faq-item').forEach(function (item) {
+      var btn = item.querySelector('.faq-q');
+      var ans = item.querySelector('.faq-a');
+      btn.addEventListener('click', function () {
+        var open = item.classList.toggle('open');
+        ans.style.maxHeight = open ? ans.scrollHeight + 'px' : '0px';
+      });
+    });
+  </script>
 </body>
 </html>
